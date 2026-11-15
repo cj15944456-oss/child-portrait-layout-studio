@@ -151,6 +151,7 @@
         <div class="task-options">
           <label><input type="checkbox" id="soundEnabled" checked> 完成提示音</label>
           <button id="soundTest" type="button">试听</button>
+          <button id="preferencesOpen" type="button">声音与下载</button>
           <button id="notify" type="button">桌面提醒</button>
         </div>
         <p class="connection" id="connection">填写第三方服务配置后即可开始。Key 和照片仅直连你配置的服务。</p>
@@ -197,6 +198,29 @@
       </div>
     </section>
   </main>
+
+
+  <dialog id="workbenchPreferences" class="focus-dialog preferences-dialog" aria-labelledby="preferencesTitle">
+    <div class="dialog-head"><h2 id="preferencesTitle">声音与下载<small>按你的工作习惯设置</small></h2><button id="preferencesClose" class="close" type="button" aria-label="关闭声音与下载">×</button></div>
+    <div class="focus-form">
+      <section class="preference-section" aria-labelledby="soundPreferencesTitle">
+        <h3 id="soundPreferencesTitle">完成提示音</h3>
+        <p class="focus-note">生成完成时播放。五款内置轻提示音，也可以使用自己的声音。</p>
+        <label for="toneChoice">提示音</label>
+        <div class="preference-row"><select id="toneChoice"><option value="glass">玻璃轻响</option><option value="triple">三音轻讯</option><option value="bell">柔和铃声</option><option value="drop">水滴</option><option value="rise">完成和弦</option><option value="custom" id="toneCustom" disabled>自定义声音</option></select><button id="preferencesPreview" type="button">试听</button></div>
+        <label for="soundVolume">音量 <output id="soundVolumeValue" for="soundVolume">55%</output></label><input id="soundVolume" type="range" min="0" max="100" value="55">
+        <div class="preference-row"><label class="preference-file" for="customSound">添加自定义声音<input id="customSound" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac"></label><button id="removeCustomSound" type="button" disabled>移除</button></div>
+        <p id="customSoundName" class="preference-value">未添加自定义声音</p><p class="focus-note">支持 MP3、WAV、M4A 等；最长 15 秒、最大 5 MB，仅保存在本机。</p>
+      </section>
+      <section class="preference-section" aria-labelledby="downloadPreferencesTitle">
+        <h3 id="downloadPreferencesTitle">图片下载位置</h3>
+        <label for="downloadMode">点击下载时</label><select id="downloadMode"><option value="browser">使用浏览器默认下载位置</option><option value="folder" id="downloadFolderOption">保存到指定文件夹</option><option value="ask" id="downloadAskOption">每次询问保存位置</option></select>
+        <div id="folderControls"><div class="preference-row"><span id="downloadFolderName" class="preference-value">尚未选择文件夹</span><button id="chooseDownloadFolder" type="button">选择文件夹</button></div></div>
+        <p id="downloadSupport" class="focus-note"></p>
+      </section>
+      <p id="preferencesStatus" class="preference-status" role="status" aria-live="polite"></p><div class="dialog-actions"><button id="preferencesDone" class="primary-action" type="button">完成</button></div>
+    </div>
+  </dialog>
 
   <dialog id="styles" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle">选择参考款式<small>从 80 张特色版中选择一个风格方向</small></h2><button class="close" id="close" aria-label="关闭款式选择">×</button></div><div class="gallery" id="gallery"></div></dialog>
 

@@ -1,9 +1,10 @@
-const CACHE_NAME = "portrait-studio-shell-v11-black-gold";
+const CACHE_NAME = "portrait-studio-shell-v12-sound-download";
 const SHELL = [
   "./",
   "./index.html",
   "./workbench.css",
   "./app.js",
+  "./workbench-preferences.js",
   "./provider.js",
   "./region-edit.js",
   "./design-edits.js",
