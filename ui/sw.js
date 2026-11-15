@@ -1,7 +1,8 @@
-const CACHE_NAME = "portrait-studio-shell-v3-region";
+const CACHE_NAME = "portrait-studio-shell-v11-black-gold";
 const SHELL = [
   "./",
   "./index.html",
+  "./workbench.css",
   "./app.js",
   "./provider.js",
   "./region-edit.js",

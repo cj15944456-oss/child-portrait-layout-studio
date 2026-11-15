@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="儿童摄影特色版与原图生图工作台">
+  <meta name="theme-color" content="#080808">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="摄影 AI 工作台">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/app-icon-192.png">
+  <title>儿童摄影 AI 工作台</title>
+  <link rel="stylesheet" href="./workbench.css">
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="controls" id="controlsPane" aria-label="特色版生成控制">
+      <div class="app-brand">
+        <span class="app-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/><path d="m5 17 4-3.8 2.5 2 3.5-4 4 5.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="brand-title">儿童摄影 AI 工作台</span>
+        <button id="hideControls" class="sidebar-collapse" type="button" aria-label="收起设置，查看工作区" title="收起设置">‹</button>
+      </div>
+
+      <div class="tool-switch" role="group" aria-label="选择生图工具">
+        <button id="layoutTool" type="button" aria-pressed="true">特色版溶图</button>
+        <button id="imageTool" type="button" aria-pressed="false">原图生图</button>
+      </div>
+
+      <section class="sidebar-group" id="photoSection" aria-label="孩子照片">
+        <div class="section-head"><span class="section-label">孩子照片</span></div>
+        <label class="upload" id="uploadLabel" for="photos">
+          <span class="upload-icon" aria-hidden="true">＋</span>
+          <b>添加孩子照片</b>
+          <small>正面、左右 45° 与侧面 · 最多 5 张</small>
+        </label>
+        <input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <div class="thumbs" id="thumbs"></div>
+        <div id="error" class="error" role="status"></div>
+      </section>
+
+      <section class="sidebar-group" id="styleSection" aria-label="参考款式">
+        <div class="section-head"><span class="section-label">参考款式</span><button class="section-action" id="choose" aria-haspopup="dialog">浏览全部 80 款</button></div>
+        <button class="style-button" id="styleChoice" aria-haspopup="dialog" aria-label="更换参考款式">
+          <img id="styleThumb" src="refs/27.jpg" alt="当前选择的参考款式 27">
+          <span class="style-copy"><strong id="styleName">参考款式 27</strong><span>点击更换风格</span></span>
+          <span class="style-chevron" aria-hidden="true">›</span>
+        </button>
+      </section>
+
+      <section class="sidebar-group" id="migrationControls" aria-label="参考图迁移设置">
+        <div class="section-head"><span class="section-label">参考图迁移 · 可选</span></div>
+        <label class="transfer-upload" id="transferUploadLabel" for="transferReference">
+          <span class="upload-icon" aria-hidden="true">＋</span>
+          <span class="transfer-upload-copy"><b>添加迁移参考图</b><small>上传服装、造型、光影或背景样片</small></span>
+        </label>
+        <input id="transferReference" type="file" accept="image/jpeg,image/png,image/webp">
+        <div class="transfer-preview hidden" id="transferPreview">
+          <img id="transferThumb" alt="迁移参考图预览">
+          <span class="transfer-preview-name" id="transferName"></span>
+          <button id="transferRemove" type="button" aria-label="移除迁移参考图">×</button>
+        </div>
+        <div class="transfer-options" role="group" aria-label="选择要迁移的内容">
+          <label class="transfer-option"><input id="transferClothing" type="checkbox" checked><span class="transfer-option-copy"><b>服装</b><small>款式 · 面料 · 配色</small></span></label>
+          <label class="transfer-option"><input id="transferStyling" type="checkbox" checked><span class="transfer-option-copy"><b>造型</b><small>发型 · 发饰 · 配件</small></span></label>
+          <label class="transfer-option"><input id="transferLighting" type="checkbox" checked><span class="transfer-option-copy"><b>光影</b><small>方向 · 色温 · 明暗</small></span></label>
+          <label class="transfer-option"><input id="transferBackground" type="checkbox" checked><span class="transfer-option-copy"><b>背景</b><small>场景 · 布景 · 景深</small></span></label>
+        </div>
+        <p class="transfer-note">版面仍按上方参考款式生成；此图只影响勾选的迁移项目。</p>
+      </section>
+
+      <section class="sidebar-group hidden" id="imageGenerationControls" aria-label="原图与参考图生图">
+        <div class="sidebar-group">
+          <div class="section-head"><span class="section-label">原图上传</span></div>
+          <label class="upload" id="sourceUpload" for="sourceImages"><span class="upload-icon" aria-hidden="true">＋</span><b>上传原图</b><small>选择要生成的照片 · 最多 5 张</small></label>
+          <input id="sourceImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <div class="thumbs" id="sourceThumbs"></div>
+        </div>
+        <div class="sidebar-group">
+          <div class="section-head"><span class="section-label">创作提示词</span></div>
+          <textarea id="generationPrompt" class="reference-prompt" placeholder="描述你想生成的效果；可以说明保留什么、改变什么。"></textarea>
+          <details class="optional-section">
+            <summary>常用风格预设 · 按需展开</summary>
+            <div class="optional-content">
+              <div class="preset-list" id="generationPresets" aria-label="常用风格预设"></div>
+              <div class="preset-new"><input id="newPreset" type="text" maxlength="24" placeholder="新增一个常用风格"><button id="addPreset" type="button">＋ 新建</button></div>
+            </div>
+          </details>
+          <p class="generation-note">原图决定主体，参考图只作视觉参考。图片会直接发送给已配置的 AI 服务。</p>
+        </div>
+        <details class="optional-section">
+          <summary>参考图 · 可选</summary>
+          <div class="optional-content">
+          <label class="upload" id="referenceUpload" for="referenceImages"><span class="upload-icon" aria-hidden="true">＋</span><b>上传参考图</b><small>用于参考风格、服装、光影或背景</small></label>
+          <input id="referenceImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <div class="thumbs" id="generationReferenceThumbs"></div>
+          <div class="reference-mode" role="group" aria-label="参考图使用方式">
+            <button type="button" data-reference-mode="same" aria-pressed="true">综合参考</button>
+            <button type="button" data-reference-mode="pair" aria-pressed="false">逐张配对</button>
+          </div>
+          <p class="generation-note" id="referenceModeNote">可不传参考图；上传多张时会综合参考。每次生成 1 张图片。</p>
+          </div>
+        </details>
+        <details class="optional-section">
+          <summary>图片迁移参考图 · 可选</summary>
+          <div class="optional-content">
+          <label class="transfer-upload" id="imageTransferUpload" for="imageTransferReference">
+            <span class="upload-icon" aria-hidden="true">＋</span>
+            <span class="transfer-upload-copy"><b>添加迁移参考图</b><small>选择一张要借鉴妆造、场景或动作的图片</small></span>
+          </label>
+          <input id="imageTransferReference" type="file" accept="image/jpeg,image/png,image/webp">
+          <div class="transfer-preview hidden" id="imageTransferPreview">
+            <img id="imageTransferThumb" alt="图片迁移参考图预览">
+            <span class="transfer-preview-name" id="imageTransferName"></span>
+            <button id="imageTransferRemove" type="button" aria-label="移除图片迁移参考图">×</button>
+          </div>
+          <div class="image-transfer-options" role="group" aria-label="选择图片迁移项目">
+            <button type="button" data-image-transfer-kind="makeup" aria-pressed="false"><span>妆容迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="hair" aria-pressed="false"><span>发型迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="clothing" aria-pressed="false"><span>服装迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="background" aria-pressed="false"><span>背景迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="lighting" aria-pressed="false"><span>光影迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="palette" aria-pressed="false"><span>配色迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="style" aria-pressed="false"><span>风格迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="pose" aria-pressed="false"><span>动作迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="blend" aria-pressed="false"><span>溶图预设</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+          </div>
+          <p class="generation-note">迁移图只影响选中的项目；原图仍决定人物身份。可同时选择多项。</p>
+          </div>
+        </details>
+        <div id="imageGenerationError" class="error" role="status"></div>
+        <button class="generate" id="generateImage" type="button"><span>✦</span><span>生成图片</span></button>
+        <p class="micro-note">每次生成一张；结果会保存在最近版本中</p>
+      </section>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-group" id="layoutGenerateControls">
+        <button class="generate" id="generate" aria-describedby="connection">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 2 1.6 5.1L17 9l-5.4 1.8L10 16l-1.6-5.2L3 9l5.4-1.9L10 2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="m16 13 .8 2.2L19 16l-2.2.8L16 19l-.8-2.2L13 16l2.2-.8L16 13Z" fill="currentColor"/></svg>
+          <span id="generateLabel">生成特色版</span>
+        </button>
+        <p class="micro-note">一次生成 6–8 个美姿、AI 文案与整版设计；完成后可点「改文案」调整</p>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="service-row">
+          <div class="service-status" id="serviceStatus" role="status">配置 AI 服务</div>
+          <button class="settings-open" id="settingsOpen" aria-label="服务配置" title="服务配置"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8.5 2.7h3l.5 1.9c.5.2.9.4 1.3.7l1.8-.7 1.5 2.6-1.4 1.2c.1.5.1 1 0 1.5l1.4 1.2-1.5 2.6-1.8-.7c-.4.3-.8.5-1.3.7l-.5 1.9h-3L8 13.4c-.5-.2-.9-.4-1.3-.7l-1.8.7-1.5-2.6 1.4-1.2a5.5 5.5 0 0 1 0-1.5L3.4 6.9l1.5-2.6 1.8.7c.4-.3.8-.5 1.3-.7l.5-1.6Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><circle cx="10" cy="9.5" r="2.2" stroke="currentColor" stroke-width="1.25"/></svg></button>
+        </div>
+        <div class="task-options">
+          <label><input type="checkbox" id="soundEnabled" checked> 完成提示音</label>
+          <button id="soundTest" type="button">试听</button>
+          <button id="notify" type="button">桌面提醒</button>
+        </div>
+        <p class="connection" id="connection">填写第三方服务配置后即可开始。Key 和照片仅直连你配置的服务。</p>
+      </div>
+    </aside>
+
+    <section class="workspace" aria-label="生成工作区">
+      <div class="workspace-toolbar">
+        <div class="workspace-location"><span class="location-dot" aria-hidden="true"></span><span id="workspace-location">特色版工作区</span></div>
+        <div class="workspace-actions">
+          <button id="restoreControls" class="controls-restore hidden" type="button" aria-controls="controlsPane" aria-expanded="false">展开设置</button>
+          <button id="installApp" class="install-btn hidden" type="button"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3M8 10 5 7M3 11.5v1A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>安装到 Mac</span></button>
+        </div>
+      </div>
+
+      <div id="taskPanel" class="task-panel hidden" role="status" aria-live="polite">
+        <div class="task-heading"><strong id="taskTitle">正在准备照片</strong><span id="elapsed" aria-hidden="true">00:00</span></div>
+        <div class="indeterminate" id="taskTrack"><span></span></div>
+        <p id="taskDetail">请保持页面打开。</p>
+        <div class="task-buttons"><button id="cancelTask">停止等待</button><button id="retryTask" class="hidden">重新提交</button></div>
+      </div>
+
+      <div class="canvas-region">
+        <div id="referenceArea">
+          <div class="canvas-toolbar"><strong id="referenceTitle">参考款式预览</strong><span id="referenceDescription">AI 会按这个方向重新创作</span></div>
+          <div class="canvas-frame">
+            <img class="example" id="preview" src="refs/27.jpg" alt="特色版参考款式 27">
+            <span class="canvas-hint" id="canvasHint">参考款式 · 27</span>
+          </div>
+        </div>
+        <div id="resultArea" class="hidden">
+          <div class="canvas-toolbar"><strong id="resultTitle">生成结果</strong><span id="resultNote">检查人物五官与动作后再交付</span><button id="compareButton" class="compare-trigger hidden" type="button" aria-haspopup="dialog">原图对比</button></div>
+          <div class="canvas-frame">
+            <button id="openEditor" class="result-frame" aria-label="放大或编辑特色版"><img id="result" class="result" alt="AI 生成的儿童特色版"></button>
+            <div class="result-actions"><button id="copyDesignButton" class="special-action" type="button">改文案</button><button id="paletteDesignButton" class="special-action" type="button">调配色</button><button id="editButton" type="button">精细编辑</button><a id="saveImage" download="儿童特色版.png">下载</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="historyArea" class="history-area hidden">
+        <div class="history-heading"><strong>最近版本</strong><span>保留最近 5 张 · 仅在当前浏览器</span></div>
+        <div id="history" class="history"></div>
+        <p id="historyNote" class="history-note">成图和新版本的对比原图仅保存在当前浏览器中。</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="styles" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle">选择参考款式<small>从 80 张特色版中选择一个风格方向</small></h2><button class="close" id="close" aria-label="关闭款式选择">×</button></div><div class="gallery" id="gallery"></div></dialog>
+
+  <dialog id="compareDialog" class="compare-dialog" aria-labelledby="compareTitle"><div class="dialog-head"><h2 id="compareTitle">原图与生成结果对比</h2><button class="close" id="compareClose" type="button" aria-label="关闭原图对比">×</button></div><div class="compare-grid"><figure><figcaption>原图 · 第一张</figcaption><img id="compareOriginal" alt="本次生成使用的第一张原图"></figure><figure><figcaption>生成后</figcaption><img id="compareResult" alt="AI 生成后的图片"></figure></div></dialog>
+
+  <dialog id="settings" aria-labelledby="settingsTitle"><div class="dialog-head"><h2 id="settingsTitle">第三方服务<small>纯前端直连 · 配置保存在本机浏览器</small></h2><button class="close" id="settingsClose" aria-label="关闭服务配置">×</button></div><div class="config">
+    <label for="baseUrl">Base URL</label><input id="baseUrl" type="url" placeholder="https://你的服务地址/v1" autocomplete="url">
+    <label for="apiKey">API Key</label><input id="apiKey" type="password" placeholder="填写第三方服务密钥" autocomplete="off">
+    <p class="help">配置和 Key 保存在当前设备浏览器，不会上传到工作台服务器。Key 和照片仅发送到你填写的第三方服务。请勿在公用设备保存。</p>
+    <label for="model">Model · 搜索或手动填写</label><div class="row"><input id="model" type="text" placeholder="读取模型后搜索选择" autocomplete="off"><button id="loadModels" class="action">读取模型</button></div>
+    <div id="modelStatus" class="config-status" role="status"></div><div id="modelList" class="model-list" role="group" aria-label="模型搜索结果"></div>
+    <label for="protocol">生图接口</label><select id="protocol"><option value="edits">图像编辑 · /images/edits</option><option value="chat">多模态生图 · /chat/completions</option></select>
+    <p class="help">涂抹后按选区位置进行编辑，并将修改区域合回原图。两种接口均需要模型能返回图片；浏览器直连需服务端允许跨域。</p>
+    <button class="save" id="saveConfig">保存配置</button><div id="configError" class="error" role="status"></div>
+  </div></dialog>
+
+  <dialog id="editor" class="editor-dialog" aria-labelledby="editorTitle"><div class="dialog-head"><h2 id="editorTitle">编辑图片<small>涂选区域，再写一句修改要求</small></h2><button class="close" id="editorClose" aria-label="关闭图片编辑">×</button></div><div class="editor-layout">
+    <div class="editor-picture"><div class="editor-tools"><button id="viewTool" class="active">查看</button><button id="brushTool">涂选区域</button><button id="undoStroke" aria-label="撤销上一次涂选">撤销</button><button id="clearStroke">清除</button><div class="zoom-tools"><button id="zoomOut" aria-label="缩小图片">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="放大图片">＋</button></div></div><div class="edit-viewport" id="editViewport"><div class="edit-stage" id="editStage"><img id="editBase" alt="正在编辑的特色版"><canvas id="selectionCanvas" aria-label="在图片上拖动涂选需要修改的区域"></canvas></div></div></div>
+    <div class="editor-form"><label class="field-title" for="editInstruction">修改要求</label><textarea id="editInstruction" rows="5" placeholder="例如：把右下角孩子的动作改为坐姿，其他部分保持不变。"></textarea><button id="brushToolForm" class="brush-toggle" type="button" aria-pressed="false">涂抹要修改的区域</button><div class="brush-control"><label for="brushSize">涂选笔大小</label><input id="brushSize" type="range" min="12" max="100" value="40"></div><p id="selectionHint">先点“涂抹要修改的区域”，再在图片上涂选；请涂满需要修改的目标，未涂抹区域会保留。</p><button id="submitEdit" class="save">生成修改版</button><p>修改会生成新版本，原图保留。涂抹编辑会保留区外原图，请检查选区内效果。</p><p id="editorError" class="error" role="status"></p></div>
+  </div></dialog>
+  <dialog id="copyDesignDialog" class="focus-dialog" aria-labelledby="copyDesignTitle">
+    <div class="dialog-head"><h2 id="copyDesignTitle">修改设计文案<small>仅替换你填写的文字</small></h2><button class="close" id="copyDesignClose" aria-label="关闭文案修改">×</button></div>
+    <div class="focus-form">
+      <label for="designHeadline">主标题</label><input id="designHeadline" type="text" maxlength="50" placeholder="例如：小小的你，温柔了时光">
+      <label for="designSubline">副标题 / 落款</label><input id="designSubline" type="text" maxlength="70" placeholder="例如：满月纪念 · 2026">
+      <label for="designCopyNotes">其他文案要求</label><textarea id="designCopyNotes" rows="3" placeholder="例如：删除日期，保留原来的字体风格和位置。"></textarea>
+      <p class="focus-note">留空的文字会尽量保留原样；需要去掉某段文字时，请在要求里说明。AI 生成中文后请检查错字。</p>
+      <div class="dialog-actions"><button id="copyDesignCancel" type="button">取消</button><button id="copyDesignApply" class="primary-action" type="button">生成文案版</button></div>
+      <p id="copyDesignError" class="error" role="status"></p>
+    </div>
+  </dialog>
+  <dialog id="paletteDesignDialog" class="focus-dialog" aria-labelledby="paletteDesignTitle">
+    <div class="dialog-head"><h2 id="paletteDesignTitle">调整背景配色<small>只调整背景与装饰配色</small></h2><button class="close" id="paletteDesignClose" aria-label="关闭背景配色">×</button></div>
+    <div class="focus-form">
+      <div class="field-title">背景底色</div>
+      <div class="palette-swatches" id="paletteSwatches" role="group" aria-label="选择背景底色">
+        <button class="palette-swatch" type="button" data-name="奶油米" data-color="#F2E9D9" aria-pressed="true"><span class="palette-dot" style="--swatch-color:#F2E9D9"></span>奶油米</button>
+        <button class="palette-swatch" type="button" data-name="雾霾蓝" data-color="#DEE8F0" aria-pressed="false"><span class="palette-dot" style="--swatch-color:#DEE8F0"></span>雾霾蓝</button>
+        <button class="palette-swatch" type="button" data-name="杏粉" data-color="#F4DDD4" aria-pressed="false"><span class="palette-dot" style="--swatch-color:#F4DDD4"></span>杏粉</button>
+        <button class="palette-swatch" type="button" data-name="鼠尾草绿" data-color="#DDE7DC" aria-pressed="false"><span class="palette-dot" style="--swatch-color:#DDE7DC"></span>鼠尾草绿</button>
+        <button class="palette-swatch" type="button" data-name="淡紫灰" data-color="#E8E3EE" aria-pressed="false"><span class="palette-dot" style="--swatch-color:#E8E3EE"></span>淡紫灰</button>
+        <button class="palette-swatch" type="button" data-name="柔白" data-color="#F7F6F1" aria-pressed="false"><span class="palette-dot" style="--swatch-color:#F7F6F1"></span>柔白</button>
+      </div>
+      <div class="color-picker-row"><label for="backgroundColor">自定义底色</label><input id="backgroundColor" type="color" value="#F2E9D9"><span id="backgroundColorLabel">奶油米 · #F2E9D9</span></div>
+      <label for="paletteMood">整体配色氛围</label>
+      <select id="paletteMood"><option>奶油柔和</option><option>清新通透</option><option>暖调复古</option><option>低饱和电影感</option><option>明亮童趣</option></select>
+      <label for="paletteNotes">补充要求</label><textarea id="paletteNotes" rows="3" placeholder="例如：装饰色用浅金色，背景保持干净有层次。"></textarea>
+      <p class="focus-note">只要求 AI 调整背景底色和配色，人物身份、服装、动作和文案保持不变。生成后请检查边缘与细节。</p>
+      <div class="dialog-actions"><button id="paletteDesignCancel" type="button">取消</button><button id="paletteDesignApply" class="primary-action" type="button">生成配色版</button></div>
+      <p id="paletteDesignError" class="error" role="status"></p>
+    </div>
+  </dialog>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

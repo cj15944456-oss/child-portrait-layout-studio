@@ -3,221 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="description" content="儿童摄影特色版 AI 工作台">
-  <meta name="theme-color" content="#f3f4f1">
+  <meta name="description" content="儿童摄影特色版与原图生图工作台">
+  <meta name="theme-color" content="#080808">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="特色版工作台">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="摄影 AI 工作台">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/app-icon-192.png">
-  <title>特色版工作台</title>
-  <style>
-    :root{color-scheme:light;--ink:#26332b;--muted:#818a82;--line:#e5e8e3;--green:#386447;--green-strong:#315b3e;--green-soft:#eaf0e9;--paper:#f3f4f1;--sidebar:#fafbf9;--white:#fff;--shadow:0 18px 50px #25362912}
-    *{box-sizing:border-box}
-    html,body{min-width:320px;min-height:100%;margin:0}
-    body{background:var(--paper);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
-    button,input,select,textarea{font:inherit}
-    button{cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
-    button:active{transform:scale(.985)}
-    button:disabled{cursor:not-allowed;opacity:.55}
-    :focus-visible{outline:3px solid #9db69f;outline-offset:2px}
-    .app-shell{min-height:100dvh;display:grid;grid-template-columns:286px minmax(0,1fr)}
-    .controls{position:relative;min-height:100dvh;padding:22px 18px 16px;background:var(--sidebar);border-right:1px solid #e3e6e1;display:flex;flex-direction:column;gap:23px;overflow-y:auto}
-    .app-brand{height:38px;display:flex;align-items:center;gap:10px;padding:0 3px}
-    .app-mark{width:31px;height:31px;flex:none;display:grid;place-items:center;border-radius:9px;background:#e8efe7;color:#416b4a}
-    .app-mark svg{width:19px;height:19px}
-    .brand-title{font-size:13px;font-weight:620;letter-spacing:.01em}
-    .sidebar-group{display:grid;gap:10px}
-    .section-head{height:20px;display:flex;align-items:center;justify-content:space-between;padding:0 2px}
-    .section-label{font-size:11px;font-weight:600;color:#79817a;letter-spacing:.035em}
-    .section-action{border:0;background:transparent;color:#627d65;font-size:11px;padding:3px 5px;border-radius:5px}
-    .section-action:hover{background:#edf2ec}
-    .upload{min-height:119px;padding:15px 12px;border:1px dashed #c8d1c7;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:border-color .18s,background .18s}
-    .upload:hover,.upload.drag-over{border-color:#668a68;background:#f1f7f0;box-shadow:0 0 0 3px #e7efe5}
-    .upload-icon{width:28px;height:28px;margin-bottom:7px;display:grid;place-items:center;border-radius:8px;background:#edf3ec;color:#527757;font-size:19px;font-weight:300;line-height:1}
-    .upload b{font-size:12px;font-weight:550}
-    .upload small{font-size:10px;color:#929a92;margin-top:4px}
-    .upload.has{min-height:58px;align-items:flex-start;padding:10px 12px;text-align:left}
-    .upload.has .upload-icon{display:none}
-    .upload.has b{font-size:11px}
-    .upload.has small{margin-top:3px}
-    input[type=file]{display:none}
-    .thumbs{display:flex;gap:7px}
-    .thumb{position:relative;min-width:0;flex:1}
-    .thumb img{display:block;width:100%;height:69px;object-fit:cover;border-radius:7px;border:1px solid #e8ebe6}
-    .thumb button{position:absolute;right:4px;top:4px;width:21px;height:21px;padding:0;border:0;border-radius:50%;background:#ffffffed;color:#405746;line-height:20px;font-size:16px;box-shadow:0 1px 5px #0002}
-    .error{min-height:0;color:#a25545;font-size:11px;line-height:1.5}
-    .error:empty{display:none}
-    .style-button{width:100%;min-height:72px;padding:7px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;background:white;text-align:left}
-    .style-button:hover{border-color:#b9c8b8;background:#fcfdfb}
-    .style-button img{display:block;width:86px;height:54px;flex:none;object-fit:cover;background:#f1f2ef;border-radius:5px}
-    .style-copy{min-width:0;display:grid;gap:3px}
-    .style-copy strong{font-size:11px;font-weight:550;color:#38483b}
-    .style-copy span{font-size:10px;color:#8b938b}
-    .style-chevron{margin-left:auto;color:#8a958a;font-size:17px;padding:0 3px}
-    .transfer-upload{min-height:55px;padding:8px 10px;display:flex;align-items:center;gap:9px;border:1px dashed #c8d1c7;border-radius:9px;background:#fff;cursor:pointer;transition:border-color .18s,background .18s}
-    .transfer-upload:hover{border-color:#668a68;background:#f6f9f5}
-    .transfer-upload .upload-icon{width:26px;height:26px;flex:none;margin:0}
-    .transfer-upload-copy{min-width:0;display:grid;gap:2px}
-    .transfer-upload-copy b{font-size:10px;font-weight:550}
-    .transfer-upload-copy small{font-size:9px;color:#929a92}
-    .transfer-preview{position:relative;display:flex;align-items:center;gap:8px;padding:6px;border:1px solid var(--line);border-radius:8px;background:#fff}
-    .transfer-preview.hidden{display:none!important}
-    .transfer-preview img{display:block;width:58px;height:52px;flex:none;object-fit:cover;border-radius:5px;background:#f1f2ef}
-    .transfer-preview-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#536453;font-size:10px}
-    .transfer-preview button{width:23px;height:23px;flex:none;margin-left:auto;padding:0;border:1px solid #e6e9e4;border-radius:6px;background:#fff;color:#768077;font-size:15px;line-height:20px}
-    .transfer-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-    .transfer-option{min-width:0;min-height:45px;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff;display:flex;align-items:flex-start;gap:6px;cursor:pointer}
-    .transfer-option:has(input:checked){border-color:#9eaf9c;background:#f6f9f5}
-    .transfer-option input{width:12px;height:12px;margin:1px 0 0;flex:none;accent-color:var(--green)}
-    .transfer-option-copy{min-width:0;display:grid;gap:1px}
-    .transfer-option-copy b{font-size:10px;font-weight:560}
-    .transfer-option-copy small{font-size:8px;color:var(--muted);line-height:1.35}
-    .transfer-note{margin:0;color:#899289;font-size:9px;line-height:1.5}
-    .generate{width:100%;height:42px;margin-top:2px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #dce3da;border-radius:8px;background:#e7ebe5;color:#829082;font-weight:570;font-size:12px}
-    .generate.ready{border-color:var(--green);background:var(--green);color:#fff;box-shadow:0 3px 9px #315b3e20}
-    .generate.ready:hover{background:var(--green-strong)}
-    .generate svg{width:15px;height:15px}
-    .micro-note{margin:0;text-align:center;color:#929990;font-size:10px}
-    .sidebar-spacer{flex:1;min-height:12px}
-    .sidebar-bottom{border-top:1px solid var(--line);padding:13px 1px 0;display:grid;gap:10px}
-    .service-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .service-status{min-width:0;display:flex;align-items:center;gap:7px;color:#7a857c;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .service-status:before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:#c9cec8}
-    .service-status.connected:before{background:#68a36c;box-shadow:0 0 0 3px #e6f1e5}
-    .settings-open{width:27px;height:27px;flex:none;padding:0;display:grid;place-items:center;border:1px solid #e6e9e4;border-radius:7px;background:white;color:#66736a}
-    .settings-open:hover{background:#eff3ee}
-    .settings-open svg{width:14px;height:14px}
-    .task-options{display:flex;align-items:center;gap:9px;color:#818b80;font-size:10px}
-    .task-options label{display:flex;align-items:center;gap:4px}
-    .task-options input{width:12px;height:12px;margin:0;accent-color:var(--green)}
-    .task-options button{padding:2px 0;border:0;background:transparent;color:#748c73;font-size:10px}
-    .connection{margin:0;color:#929a91;font-size:10px;line-height:1.55}
-    .workspace{position:relative;min-width:0;min-height:100dvh;padding:0 28px 18px;display:flex;flex-direction:column;background:var(--paper)}
-    .workspace-toolbar{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .workspace-location{display:flex;align-items:center;gap:8px;color:#727b73;font-size:11px}
-    .location-dot{width:6px;height:6px;border-radius:50%;background:#9aa79a}
-    .workspace-actions{display:flex;align-items:center;gap:8px}
-    .install-btn{height:29px;padding:0 10px;display:flex;align-items:center;gap:6px;border:1px solid #dfe4dc;border-radius:7px;background:#fff;color:#596e5c;font-size:10px}
-    .install-btn:hover{background:#f9fcf8;border-color:#b6c6b4}
-    .install-btn svg{width:13px;height:13px}
-    .install-btn.hidden{display:none!important}
-    .task-panel{position:relative;z-index:1;width:min(660px,100%);margin:3px auto 13px;padding:12px 15px;background:#fff;border:1px solid #e2e8df;border-radius:10px;box-shadow:0 5px 18px #28382a0a}
-    .task-heading{display:flex;justify-content:space-between;gap:12px;font-size:11px;font-weight:550}
-    .task-heading span{font-variant-numeric:tabular-nums;color:#7f8a80}
-    .task-panel p{font-size:10px;margin:7px 0 0;line-height:1.6;color:#7d887d}
-    .indeterminate{height:3px;margin:9px 0 0;background:#e4ebe2;overflow:hidden;border-radius:3px}
-    .indeterminate span{display:block;width:35%;height:100%;background:#7e9b79;animation:waiting 1.8s ease-in-out infinite}
-    .indeterminate.done span{width:100%;animation:none}
-    .indeterminate.stopped span{width:0;animation:none}
-    .task-buttons{display:flex;gap:13px;margin-top:8px}
-    .task-buttons button{padding:2px 0;border:0;background:transparent;color:#687f68;font-size:10px;text-decoration:underline}
-    .canvas-region{flex:1;min-height:360px;display:flex;flex-direction:column;justify-content:center}
-    .canvas-toolbar{width:min(1040px,100%);margin:0 auto 9px;display:flex;align-items:center;justify-content:space-between;color:#7a847b;font-size:10px}
-    .canvas-toolbar strong{font-weight:560;color:#596a5b}
-    .canvas-toolbar span:last-child{color:#9a9f99}
-    .canvas-frame{width:min(1040px,100%);aspect-ratio:2/1;margin:0 auto;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid #e0e4df;border-radius:9px;background:#e9ebe8;box-shadow:0 10px 32px #2334260a}
-    .example{display:block;width:100%;height:100%;object-fit:contain}
-    .canvas-hint{position:absolute;left:11px;bottom:10px;padding:5px 8px;border:1px solid #ffffffaa;border-radius:5px;background:#fffffff0;color:#737d74;font-size:9px;backdrop-filter:blur(8px)}
-    .result-frame{width:100%;height:100%;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:zoom-in}
-    .result{display:block;max-width:100%;max-height:100%;object-fit:contain}
-    .result-actions{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;opacity:0;transition:opacity .16s}
-    .canvas-frame:hover .result-actions,.result-actions:focus-within{opacity:1}
-    .result-actions button,.result-actions a{min-height:29px;padding:0 10px;display:flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #ffffff99;border-radius:6px;background:#26382bdc;color:#fff;font-size:10px;backdrop-filter:blur(8px)}
-    .result-actions button:hover,.result-actions a:hover{background:#26382bf2}
-    .history-area{width:min(1040px,100%);margin:17px auto 0;padding-top:12px;border-top:1px solid #e0e4df}
-    .history-heading{height:18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-    .history-heading strong{font-size:10px;font-weight:550;color:#68766a}
-    .history-heading span{font-size:9px;color:#9a9f98}
-    .history{display:flex;gap:7px;overflow-x:auto;padding:1px 1px 5px}
-    .history button{width:97px;flex:0 0 97px;padding:0;border:1px solid #e0e4df;border-radius:6px;overflow:hidden;background:#fff;text-align:left}
-    .history button.active{border:2px solid #759272}
-    .history img{display:block;width:100%;height:47px;object-fit:cover;background:#eceeeb}
-    .history small{display:block;padding:4px 5px;color:#748174;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .history-note{margin:5px 0 0;font-size:9px;color:#9a9f98}
-    .history-area.hidden,.hidden{display:none!important}
-    .editor-toolbar-label{display:flex;align-items:center;gap:7px}
-    .editor-toolbar-label:before{content:"";width:5px;height:5px;border-radius:50%;background:#91a391}
-    dialog{padding:0;width:min(1020px,94vw);max-height:min(86vh,900px);border:1px solid #dfe4dd;border-radius:12px;background:#fbfcfa;color:var(--ink);box-shadow:0 25px 80px #18281c38}
-    dialog::backdrop{background:#202a2270;backdrop-filter:blur(4px)}
-    .dialog-head{position:sticky;top:0;z-index:1;height:55px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);background:#fbfcfaeF;backdrop-filter:blur(12px)}
-    .dialog-head h2{margin:0;font-size:12px;font-weight:600}
-    .dialog-head small{display:inline;margin-left:8px;color:#949b94;font-size:10px;font-weight:400}
-    .close{width:27px;height:27px;padding:0;border:1px solid #e6e9e4;border-radius:7px;background:white;color:#768077;font-size:18px;line-height:24px}
-    .gallery{padding:15px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-    .card{min-width:0;padding:0;border:1.5px solid transparent;border-radius:7px;background:#f0f2ef;overflow:hidden;text-align:left}
-    .card:hover{border-color:#bdcbbb}
-    .card.selected{border-color:#688666;box-shadow:0 0 0 1px #688666}
-    .card img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:#eceeeb}
-    .card span{display:block;padding:6px 8px;font-size:9px;color:#758075}
-    .config{padding:17px 20px 20px;max-width:590px;margin:auto}
-    .config label{display:block;margin:12px 0 5px;font-size:10px;font-weight:550;color:#566458}
-    .config input,.config select{width:100%;min-height:35px;padding:8px 10px;border:1px solid #dfe4dd;border-radius:7px;background:#fff;color:#334337;font-size:11px}
-    .config .row{display:flex;gap:7px;align-items:center}
-    .config .row input{flex:1;min-width:0}
-    .config button.action{height:35px;padding:0 10px;border:1px solid #dce4da;border-radius:7px;background:#f2f6f0;color:#48664a;font-size:10px;white-space:nowrap}
-    .config .help{margin:7px 0 0;color:#8a938b;font-size:9px;line-height:1.65}
-    .model-list{max-height:145px;overflow:auto;margin-top:5px;border:1px solid #e3e8e1;border-radius:6px;background:#fff}
-    .model-list:empty{display:none}
-    .model-list button{display:block;width:100%;padding:8px 10px;border:0;border-bottom:1px solid #f0f2ef;background:#fff;color:#47634c;text-align:left;font-size:10px;word-break:break-all}
-    .model-list button:hover{background:#f1f5ef}
-    .save{width:100%;min-height:37px;margin-top:13px;border:0;border-radius:7px;background:var(--green);color:#fff;font-size:11px;font-weight:550}
-    .save:hover{background:var(--green-strong)}
-    .config-status{margin-top:8px;color:#698061;font-size:10px;line-height:1.5}
-    .editor-dialog{width:min(1240px,96vw);max-height:92vh}
-    .editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;min-height:0}
-    .editor-picture{min-width:0;padding:12px;background:#eceeeb}
-    .editor-tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:9px}
-    .editor-tools button{height:28px;padding:0 9px;border:1px solid #d8dfd5;border-radius:6px;background:#fbfcfa;color:#657466;font-size:9px}
-    .editor-tools button.active{border-color:#648064;background:#557353;color:#fff}
-    .zoom-tools{display:flex;align-items:center;gap:5px;margin-left:auto;color:#7d897d;font-size:9px}
-    .zoom-tools button{width:27px;padding:0;font-size:13px}
-    .edit-viewport{max-height:68vh;min-height:150px;overflow:auto}
-    .edit-stage{position:relative;width:100%;line-height:0}
-    .edit-stage img{display:block;width:100%;height:auto}
-    .edit-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
-    .edit-stage.selecting canvas{pointer-events:auto;cursor:crosshair}
-    .editor-form{padding:17px 15px}
-    .field-title{display:block;margin-bottom:7px;color:#536a53;font-size:11px;font-weight:550}
-    .editor-form textarea{width:100%;min-height:105px;padding:9px;border:1px solid #dfe4dd;border-radius:7px;background:#fff;color:#41533f;font:11px/1.65 inherit;resize:vertical}
-    .brush-toggle{width:100%;min-height:34px;margin-top:10px;padding:0 10px;border:1px solid #d8e2d5;border-radius:7px;background:#f7faf6;color:#567355;text-align:left;font-size:10px}
-    .brush-toggle.active{border-color:#668666;background:#eaf1e8;color:#365f3d}
-    .brush-control{display:flex;align-items:center;gap:7px;margin-top:12px;color:#768675;font-size:9px}
-    .brush-control input{width:105px;accent-color:#637f52}
-    .editor-form p{font-size:9px;color:#879187;line-height:1.65}
-    .editor-form .error{color:#a25545}
-    .focus-dialog{width:min(500px,92vw);max-height:88vh;overflow:auto}
-    .focus-form{padding:15px 18px 18px}
-    .focus-form label{display:block;margin:12px 0 5px;color:#566458;font-size:10px;font-weight:550}
-    .focus-form input[type=text],.focus-form textarea,.focus-form select{width:100%;min-height:36px;padding:8px 10px;border:1px solid #dfe4dd;border-radius:7px;background:#fff;color:#334337;font-size:11px}
-    .focus-form textarea{min-height:68px;resize:vertical;line-height:1.6}
-    .focus-note{margin:8px 0;color:#899289;font-size:9px;line-height:1.65}
-    .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-    .dialog-actions button{min-height:34px;padding:0 13px;border:1px solid #dce4da;border-radius:7px;background:#f3f6f2;color:#536653;font-size:10px}
-    .dialog-actions .primary-action{border-color:var(--green);background:var(--green);color:#fff}
-    .palette-swatches{display:flex;flex-wrap:wrap;gap:7px}
-    .palette-swatch{min-height:33px;padding:4px 8px;display:flex;align-items:center;gap:6px;border:1px solid #e2e7e0;border-radius:7px;background:#fff;color:#5d6a5e;font-size:9px}
-    .palette-swatch[aria-pressed=true]{border-color:#668666;box-shadow:0 0 0 1px #668666}
-    .palette-dot{width:18px;height:18px;border:1px solid #00000012;border-radius:50%;background:var(--swatch-color)}
-    .color-picker-row{display:flex;align-items:center;gap:9px;margin-top:9px;color:#748174;font-size:9px}
-    .color-picker-row input[type=color]{width:36px;height:30px;padding:2px;border:1px solid #dfe4dd;border-radius:6px;background:#fff}
-    .result-actions button.special-action{background:#416b4a;border-color:#ffffff80}
-    .toast{position:fixed;left:50%;bottom:22px;z-index:10;max-width:calc(100vw - 32px);padding:10px 15px;border:1px solid #ffffff24;border-radius:8px;background:#26382beF;color:white;box-shadow:0 7px 24px #23352826;font-size:11px;transform:translateX(-50%)}
-    .toast.hidden{display:none!important}
-    @keyframes waiting{from{transform:translateX(-100%)}to{transform:translateX(390%)}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-    @media(max-width:680px){.controls{overflow:visible}.app-brand,#migrationControls,#styleSection{grid-column:1/-1}.transfer-preview img{width:50px;height:44px}}
-    @media(max-width:850px){.app-shell{grid-template-columns:250px minmax(0,1fr)}.controls{padding:18px 14px}.workspace{padding:0 17px 15px}.canvas-frame{aspect-ratio:1.7/1}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @media(max-width:680px){.app-shell{grid-template-columns:1fr}.controls{min-height:auto;padding:13px 14px 12px;border-right:0;border-bottom:1px solid #e3e6e1;display:grid;grid-template-columns:1fr 1fr;gap:10px 11px}.app-brand{grid-column:1/-1;height:29px}.app-mark{width:26px;height:26px}.app-mark svg{width:16px;height:16px}.sidebar-group{gap:6px}.section-head{height:16px}.upload{min-height:73px;padding:9px}.upload-icon{width:22px;height:22px;margin-bottom:4px}.upload b{font-size:10px}.upload small{font-size:9px}.upload.has{min-height:47px;padding:7px 9px}.thumbs{gap:4px}.thumb img{height:42px}.style-button{min-height:52px;padding:5px;gap:6px}.style-button img{width:54px;height:38px}.style-copy strong{font-size:9px}.style-copy span{font-size:8px}.style-chevron{font-size:14px}.generate{height:35px;font-size:10px}.micro-note{font-size:8px}.sidebar-spacer{display:none}.sidebar-bottom{grid-column:1/-1;padding:7px 1px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.service-row{flex:1}.task-options{gap:7px}.connection{display:none}.workspace{min-height:58vh;padding:0 12px 12px}.workspace-toolbar{height:42px}.workspace-location{font-size:9px}.install-btn{height:25px;font-size:9px}.canvas-region{min-height:270px}.canvas-frame{aspect-ratio:1.25/1;border-radius:7px}.result-actions{opacity:1}.history-area{margin-top:11px}.history button{width:78px;flex-basis:78px}.history img{height:38px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:7px}.dialog-head{height:48px;padding:0 12px}.dialog-head small{display:block;margin:2px 0 0}.config{padding:13px}.editor-layout{grid-template-columns:1fr}.editor-form{padding:13px}.editor-form textarea{min-height:76px}.edit-viewport{max-height:43vh}.toast{bottom:12px}}
-  </style>
+  <title>儿童摄影 AI 工作台</title>
+  <link rel="stylesheet" href="./workbench.css">
 </head>
 <body>
   <main class="app-shell">
-    <aside class="controls" aria-label="特色版生成控制">
+    <aside class="controls" id="controlsPane" aria-label="特色版生成控制">
       <div class="app-brand">
         <span class="app-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/><path d="m5 17 4-3.8 2.5 2 3.5-4 4 5.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="brand-title">儿童摄影特色版</span>
+        <span class="brand-title">儿童摄影 AI 工作台</span>
+        <button id="hideControls" class="sidebar-collapse" type="button" aria-label="收起设置，查看工作区" title="收起设置">‹</button>
+      </div>
+
+      <div class="tool-switch" role="group" aria-label="选择生图工具">
+        <button id="layoutTool" type="button" aria-pressed="true">特色版溶图</button>
+        <button id="imageTool" type="button" aria-pressed="false">原图生图</button>
       </div>
 
       <section class="sidebar-group" id="photoSection" aria-label="孩子照片">
@@ -225,7 +33,7 @@
         <label class="upload" id="uploadLabel" for="photos">
           <span class="upload-icon" aria-hidden="true">＋</span>
           <b>添加孩子照片</b>
-          <small>正面、侧面或 45° · 最多 3 张</small>
+          <small>正面、左右 45° 与侧面 · 最多 5 张</small>
         </label>
         <input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
         <div class="thumbs" id="thumbs"></div>
@@ -262,13 +70,77 @@
         <p class="transfer-note">版面仍按上方参考款式生成；此图只影响勾选的迁移项目。</p>
       </section>
 
+      <section class="sidebar-group hidden" id="imageGenerationControls" aria-label="原图与参考图生图">
+        <div class="sidebar-group">
+          <div class="section-head"><span class="section-label">原图上传</span></div>
+          <label class="upload" id="sourceUpload" for="sourceImages"><span class="upload-icon" aria-hidden="true">＋</span><b>上传原图</b><small>选择要生成的照片 · 最多 5 张</small></label>
+          <input id="sourceImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <div class="thumbs" id="sourceThumbs"></div>
+        </div>
+        <div class="sidebar-group">
+          <div class="section-head"><span class="section-label">创作提示词</span></div>
+          <textarea id="generationPrompt" class="reference-prompt" placeholder="描述你想生成的效果；可以说明保留什么、改变什么。"></textarea>
+          <details class="optional-section">
+            <summary>常用风格预设 · 按需展开</summary>
+            <div class="optional-content">
+              <div class="preset-list" id="generationPresets" aria-label="常用风格预设"></div>
+              <div class="preset-new"><input id="newPreset" type="text" maxlength="24" placeholder="新增一个常用风格"><button id="addPreset" type="button">＋ 新建</button></div>
+            </div>
+          </details>
+          <p class="generation-note">原图决定主体，参考图只作视觉参考。图片会直接发送给已配置的 AI 服务。</p>
+        </div>
+        <details class="optional-section">
+          <summary>参考图 · 可选</summary>
+          <div class="optional-content">
+          <label class="upload" id="referenceUpload" for="referenceImages"><span class="upload-icon" aria-hidden="true">＋</span><b>上传参考图</b><small>用于参考风格、服装、光影或背景</small></label>
+          <input id="referenceImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <div class="thumbs" id="generationReferenceThumbs"></div>
+          <div class="reference-mode" role="group" aria-label="参考图使用方式">
+            <button type="button" data-reference-mode="same" aria-pressed="true">综合参考</button>
+            <button type="button" data-reference-mode="pair" aria-pressed="false">逐张配对</button>
+          </div>
+          <p class="generation-note" id="referenceModeNote">可不传参考图；上传多张时会综合参考。每次生成 1 张图片。</p>
+          </div>
+        </details>
+        <details class="optional-section">
+          <summary>图片迁移参考图 · 可选</summary>
+          <div class="optional-content">
+          <label class="transfer-upload" id="imageTransferUpload" for="imageTransferReference">
+            <span class="upload-icon" aria-hidden="true">＋</span>
+            <span class="transfer-upload-copy"><b>添加迁移参考图</b><small>选择一张要借鉴妆造、场景或动作的图片</small></span>
+          </label>
+          <input id="imageTransferReference" type="file" accept="image/jpeg,image/png,image/webp">
+          <div class="transfer-preview hidden" id="imageTransferPreview">
+            <img id="imageTransferThumb" alt="图片迁移参考图预览">
+            <span class="transfer-preview-name" id="imageTransferName"></span>
+            <button id="imageTransferRemove" type="button" aria-label="移除图片迁移参考图">×</button>
+          </div>
+          <div class="image-transfer-options" role="group" aria-label="选择图片迁移项目">
+            <button type="button" data-image-transfer-kind="makeup" aria-pressed="false"><span>妆容迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="hair" aria-pressed="false"><span>发型迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="clothing" aria-pressed="false"><span>服装迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="background" aria-pressed="false"><span>背景迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="lighting" aria-pressed="false"><span>光影迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="palette" aria-pressed="false"><span>配色迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="style" aria-pressed="false"><span>风格迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="pose" aria-pressed="false"><span>动作迁移</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+            <button type="button" data-image-transfer-kind="blend" aria-pressed="false"><span>溶图预设</span><span class="transfer-mark" aria-hidden="true">＋</span></button>
+          </div>
+          <p class="generation-note">迁移图只影响选中的项目；原图仍决定人物身份。可同时选择多项。</p>
+          </div>
+        </details>
+        <div id="imageGenerationError" class="error" role="status"></div>
+        <button class="generate" id="generateImage" type="button"><span>✦</span><span>生成图片</span></button>
+        <p class="micro-note">每次生成一张；结果会保存在最近版本中</p>
+      </section>
+
       <div class="sidebar-spacer"></div>
-      <div class="sidebar-group">
+      <div class="sidebar-group" id="layoutGenerateControls">
         <button class="generate" id="generate" aria-describedby="connection">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 2 1.6 5.1L17 9l-5.4 1.8L10 16l-1.6-5.2L3 9l5.4-1.9L10 2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="m16 13 .8 2.2L19 16l-2.2.8L16 19l-.8-2.2L13 16l2.2-.8L16 13Z" fill="currentColor"/></svg>
           <span id="generateLabel">生成特色版</span>
         </button>
-        <p class="micro-note">按参考款式生成 6–8 个美姿与整版设计，可叠加迁移设置</p>
+        <p class="micro-note">一次生成 6–8 个美姿、AI 文案与整版设计；完成后可点「改文案」调整</p>
       </div>
 
       <div class="sidebar-bottom">
@@ -287,8 +159,9 @@
 
     <section class="workspace" aria-label="生成工作区">
       <div class="workspace-toolbar">
-        <div class="workspace-location"><span class="location-dot" aria-hidden="true"></span><span>设计工作区</span></div>
+        <div class="workspace-location"><span class="location-dot" aria-hidden="true"></span><span id="workspace-location">特色版工作区</span></div>
         <div class="workspace-actions">
+          <button id="restoreControls" class="controls-restore hidden" type="button" aria-controls="controlsPane" aria-expanded="false">展开设置</button>
           <button id="installApp" class="install-btn hidden" type="button"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3M8 10 5 7M3 11.5v1A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>安装到 Mac</span></button>
         </div>
       </div>
@@ -309,7 +182,7 @@
           </div>
         </div>
         <div id="resultArea" class="hidden">
-          <div class="canvas-toolbar"><strong id="resultTitle">生成结果</strong><span>检查人物五官与动作后再交付</span></div>
+          <div class="canvas-toolbar"><strong id="resultTitle">生成结果</strong><span id="resultNote">检查人物五官与动作后再交付</span><button id="compareButton" class="compare-trigger hidden" type="button" aria-haspopup="dialog">原图对比</button></div>
           <div class="canvas-frame">
             <button id="openEditor" class="result-frame" aria-label="放大或编辑特色版"><img id="result" class="result" alt="AI 生成的儿童特色版"></button>
             <div class="result-actions"><button id="copyDesignButton" class="special-action" type="button">改文案</button><button id="paletteDesignButton" class="special-action" type="button">调配色</button><button id="editButton" type="button">精细编辑</button><a id="saveImage" download="儿童特色版.png">下载</a></div>
@@ -320,12 +193,14 @@
       <div id="historyArea" class="history-area hidden">
         <div class="history-heading"><strong>最近版本</strong><span>保留最近 5 张 · 仅在当前浏览器</span></div>
         <div id="history" class="history"></div>
-        <p id="historyNote" class="history-note">最近版本仅保存在当前浏览器中。</p>
+        <p id="historyNote" class="history-note">成图和新版本的对比原图仅保存在当前浏览器中。</p>
       </div>
     </section>
   </main>
 
   <dialog id="styles" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle">选择参考款式<small>从 80 张特色版中选择一个风格方向</small></h2><button class="close" id="close" aria-label="关闭款式选择">×</button></div><div class="gallery" id="gallery"></div></dialog>
+
+  <dialog id="compareDialog" class="compare-dialog" aria-labelledby="compareTitle"><div class="dialog-head"><h2 id="compareTitle">原图与生成结果对比</h2><button class="close" id="compareClose" type="button" aria-label="关闭原图对比">×</button></div><div class="compare-grid"><figure><figcaption>原图 · 第一张</figcaption><img id="compareOriginal" alt="本次生成使用的第一张原图"></figure><figure><figcaption>生成后</figcaption><img id="compareResult" alt="AI 生成后的图片"></figure></div></dialog>
 
   <dialog id="settings" aria-labelledby="settingsTitle"><div class="dialog-head"><h2 id="settingsTitle">第三方服务<small>纯前端直连 · 配置保存在本机浏览器</small></h2><button class="close" id="settingsClose" aria-label="关闭服务配置">×</button></div><div class="config">
     <label for="baseUrl">Base URL</label><input id="baseUrl" type="url" placeholder="https://你的服务地址/v1" autocomplete="url">

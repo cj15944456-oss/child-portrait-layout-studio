@@ -51,7 +51,7 @@ test('generation task reaches the provider without depending on a nonexistent bu
  assert.notEqual(start,-1,'runJob should exist in the app source');
  assert.notEqual(end,-1,'runJob boundary should remain identifiable');
  const elements=new Map();
- for(const id of ['taskPanel','taskTrack','taskTitle','taskDetail','cancelTask','retryTask','error']){
+  for(const id of ['taskPanel','taskTrack','taskTitle','taskDetail','cancelTask','retryTask','error','imageGenerationError']){
   elements.set(id,{textContent:'',className:'',disabled:false,classList:{add(){},remove(){},toggle(){}}});
  }
  const calls=[];
